@@ -14,12 +14,12 @@ body {
 }
 
 body {
-  @apply bg-slate-50 font-sans text-slate-800 antialiased;
+  @apply bg-[#fafafa] font-sans text-slate-900 antialiased;
   position: relative;
   overflow-x: hidden;
 }
 
-/* Latar belakang cerah bersih bernuansa putih-merah lembut */
+/* Pola grid arsitektural ala Vercel + aura merah-putih lembut di bagian atas */
 body::before {
   content: "";
   position: fixed;
@@ -27,9 +27,9 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 10% -10%, rgba(244, 63, 94, 0.08), transparent 60%),
-    radial-gradient(50rem 35rem at 90% 5%, rgba(225, 29, 72, 0.06), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 100%, rgba(241, 245, 249, 0.9), transparent 60%);
+    radial-gradient(64rem 36rem at 12% -10%, rgba(225, 29, 72, 0.085), transparent 60%),
+    radial-gradient(50rem 32rem at 90% -5%, rgba(244, 63, 94, 0.06), transparent 60%),
+    linear-gradient(to bottom, #ffffff 0%, #f8fafc 100%);
 }
 
 body::after {
@@ -38,18 +38,18 @@ body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.7;
   background-image:
-    linear-gradient(rgba(226, 232, 240, 0.6) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 80%);
 }
 
 ::selection {
-  @apply bg-rose-500 text-white;
+  @apply bg-rose-600 text-white;
 }
 
-/* Scrollbar rapi */
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -62,7 +62,7 @@ body::after {
   border-radius: 999px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: #f43f5e;
+  background: #e11d48;
 }
 
 @layer components {
@@ -71,43 +71,39 @@ body::after {
   }
 
   .glass {
-    @apply rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md shadow-sm;
+    @apply rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-md;
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1
-      text-[11px] font-bold uppercase tracking-[0.16em] text-rose-600;
+    @apply inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50/90 px-3 py-1
+      text-[11px] font-bold uppercase tracking-[0.14em] text-rose-700;
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-rose-600 to-red-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-rose-600 via-red-600 to-rose-500 bg-clip-text text-transparent;
   }
 
   .label {
-    @apply mb-2 block text-sm font-semibold text-slate-700;
+    @apply mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600;
   }
 
   .input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-800 outline-none
+    @apply w-full rounded-xl border border-slate-300/90 bg-white px-4 py-3 text-[15px] text-slate-900 outline-none
       transition placeholder:text-slate-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10;
   }
 
   .btn {
     @apply inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-rose-500 to-red-600 px-5 py-3
-      text-[15px] font-bold text-white shadow-glow transition hover:brightness-105 active:scale-[0.99]
+      text-sm font-bold text-white shadow-glow transition hover:brightness-105 active:scale-[0.99]
       focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 focus:ring-offset-white
       disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
   }
 
   .btn-white {
-    @apply inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-rose-500 bg-white px-5 py-3
-      text-[15px] font-bold text-rose-600 shadow-sm transition hover:bg-rose-50 active:scale-[0.99]
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-5 py-3
+      text-sm font-bold text-rose-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 active:scale-[0.99]
       focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2
       disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
-  }
-
-  .btn-green {
-    @apply bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm hover:brightness-105;
   }
 
   .btn-danger {
@@ -116,12 +112,12 @@ body::after {
 
   .btn-ghost {
     @apply border border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50
-      hover:text-rose-600 focus:ring-slate-400;
+      hover:text-slate-900 focus:ring-slate-300;
   }
 
   .table-th {
-    @apply whitespace-nowrap border-b border-slate-200 bg-slate-50/80 px-4 py-3 text-left text-[11px] font-bold uppercase
-      tracking-wider text-slate-600;
+    @apply whitespace-nowrap border-b border-slate-200 bg-slate-50/90 px-4 py-3 text-left text-[11px] font-bold uppercase
+      tracking-wider text-slate-500;
   }
 
   .table-td {
@@ -129,6 +125,6 @@ body::after {
   }
 
   .stat-card {
-    @apply glass p-4 transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md;
+    @apply glass p-4 transition duration-200 hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md;
   }
 }

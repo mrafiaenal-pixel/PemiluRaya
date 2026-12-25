@@ -1,10 +1,10 @@
 export const dynamic = "force-dynamic";
 import { COOKIE, cookieOptions, signSession, VOTER_MAX_AGE } from "@/lib/auth";
-import { callAppsScript } from "@/lib/api";
+import { ApiError, callAppsScript } from "@/lib/api";
 import { routeError, routeOk } from "@/lib/route-response";
 import type { LoginPemilihResult } from "@/types";
 
-/** Login pemilih (Siswa atau Guru): Apps Script memverifikasi DPT, Next.js menyimpan cookie HMAC terenkripsi */
+/** Login pemilih (Siswa atau Guru): Apps Script memverifikasi DPT, Next.js menyimpan cookie HMAC terenkripsi. */
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { nis?: string; peran?: "siswa" | "guru"; nama?: string };
@@ -12,18 +12,15 @@ export async function POST(request: Request) {
     const peran = body.peran === "guru" ? "guru" : "siswa";
 
     if (peran === "siswa") {
-      // Validasi NIS / NIM: alfanumerik 3-30 karakter
       if (!/^[A-Za-z0-9._-]{3,30}$/.test(rawInput)) {
-        throw new Error("NIS tidak valid. Gunakan 3–30 karakter alfanumerik.");
+        throw new ApiError("VALIDASI", "NIS tidak valid. Gunakan 3–30 karakter alfanumerik tanpa spasi.", false);
       }
     } else {
-      // Validasi Guru: minimal 3 karakter nama/nip
       if (rawInput.length < 3 || rawInput.length > 80) {
-        throw new Error("Nama Guru / Tendik wajib diisi (minimal 3 karakter).");
+        throw new ApiError("VALIDASI", "Nama Guru / Tendik wajib diisi (3–80 karakter).", false);
       }
     }
 
-    // Panggil Apps Script dengan parameter peran dan nama
     const data = await callAppsScript<LoginPemilihResult>("loginPemilih", {
       nis: rawInput,
       peran,

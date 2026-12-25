@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Dialog konfirmasi — dark glass, tanpa dependency Radix. */
+/** Dialog konfirmasi tema putih-merah bersih, tanpa dependency eksternal. */
 export function ConfirmDialog({
   open,
   title,
@@ -40,7 +40,7 @@ export function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
       <div
-        className="absolute inset-0 bg-night-950/80 backdrop-blur-md"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
         onClick={loading ? undefined : onCancel}
         aria-hidden
       />
@@ -48,41 +48,46 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-full max-w-md animate-fade-up rounded-2xl border border-white/10 bg-night-900/95 p-6 shadow-2xl backdrop-blur-xl"
+        className="relative w-full max-w-md animate-fade-up rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
       >
         <button
           type="button"
           onClick={onCancel}
           disabled={loading}
           aria-label="Tutup"
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-500 transition hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div
           className={cn(
-            "mb-5 flex h-12 w-12 items-center justify-center rounded-xl border",
+            "mb-4 flex h-12 w-12 items-center justify-center rounded-xl border",
             danger
-              ? "border-rose-400/30 bg-rose-500/10 text-rose-300"
-              : "border-brand-400/30 bg-brand-500/10 text-brand-300",
+              ? "border-rose-200 bg-rose-50 text-rose-600"
+              : "border-rose-200 bg-rose-50 text-rose-600",
           )}
         >
-          <AlertTriangle className="h-5 w-5" />
+          {danger ? <AlertTriangle className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
         </div>
 
-        <h2 id="confirm-title" className="text-lg font-extrabold tracking-tight text-white">
+        <h2 id="confirm-title" className="text-lg font-extrabold tracking-tight text-slate-900">
           {title}
         </h2>
-        <div className="mt-2 text-sm leading-relaxed text-slate-400">{description}</div>
+        <div className="mt-2 text-sm leading-relaxed text-slate-600">{description}</div>
 
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
-          <button type="button" className="btn btn-ghost sm:w-auto" onClick={onCancel} disabled={loading}>
+        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            className="btn btn-ghost sm:w-auto sm:px-5"
+            onClick={onCancel}
+            disabled={loading}
+          >
             {cancelLabel}
           </button>
           <button
             type="button"
-            className={cn("btn sm:w-auto sm:min-w-40", danger && "btn-danger")}
+            className={cn("btn sm:w-auto sm:min-w-44", danger && "btn-danger")}
             onClick={onConfirm}
             disabled={loading}
           >

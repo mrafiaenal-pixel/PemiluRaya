@@ -626,6 +626,110 @@ function refreshCache(b) {
 }
 
 // ============================================================
+// TRIGGER 10 MENIT (LOG, REKAP, AUTO-EXPIRE SESI)
+// ============================================================
+
+function flushLog(alreadyLocked) {
+  var buf = cacheGetJson('log_buffer') || [];
+  if (!buf.length) return 0;
+
+  function write() {
+    var sh = getSheet('Log', HEADERS.Log);
+    var rows = buf.map(function (e) {
+      return [new Date(e.timestamp), e.nis, e.aksi, e.detail];
+    });
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
+    CACHE.remove('log_buffer');
+    return rows.length;
+  }
+
+  if (alreadyLocked) return write();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return 0;
+  try {
+    return write();
+  } catch (e) {
+    return 0;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function syncRekap(alreadyLocked) {
+  function write() {
+    var counter = getRekapCounter();
+    var calon = getCachedCalon();
+    var waktu = timestampSheet();
+    var rows = calon.map(function (c) {
+      return [c.id, c.namaCalon + ' & ' + c.namaWakil, Number(counter[c.id] || 0), waktu];
+    });
+    var sh = getSheet('Rekap', HEADERS.Rekap);
+    sh.getRange(1, 1, 1, 4).setValues([HEADERS.Rekap]);
+    var last = Math.max(2, sh.getLastRow());
+    sh.getRange(2, 1, Math.max(1, last - 1), 4).clearContent();
+    if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
+    cachePutJson('rekap', counter, TTL.data);
+    CACHE.put('rekap_at', waktu, TTL.data);
+  }
+
+  if (alreadyLocked) return write();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    return write();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Kedaluwarsakan sesi >15m untuk Siswa & Guru, flush log, dan sinkronkan rekap ke Sheet. */
+function autoExpireSessions() {
+  ensureDataCache();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    var now = Date.now();
+    var idx = getSessionIndex();
+    var sisa = [];
+    idx.forEach(function (s) {
+      var raw = CACHE.get('sess:' + s.token);
+      var ses = null;
+      try { ses = raw ? JSON.parse(raw) : null; } catch (e) { ses = null; }
+      if (!ses || ses.exp <= now) {
+        CACHE.remove('sess:' + s.token);
+        var nis = ses ? ses.nis : s.nis;
+        var peran = (ses && ses.peran) || s.peran || 'siswa';
+        var rec = getPemilih(nis, peran);
+        if (rec && rec.status === 'voting' && rec.token === s.token) {
+          updatePemilih(rec, 'belum', '');
+          addLog(nis, 'session_expired', 'trigger_10m');
+        }
+      } else {
+        sisa.push(s);
+      }
+    });
+    saveSessionIndex(sisa);
+
+    var list = readChunks('siswa_list') || [];
+    list.forEach(function (s) {
+      if (s.status !== 'voting' || !s.token) return;
+      if (!CACHE.get('sess:' + s.token)) {
+        var rec = getPemilih(s.nis, s.peran || 'siswa');
+        if (rec && rec.status === 'voting' && rec.token === s.token) {
+          updatePemilih(rec, 'belum', '');
+          addLog(s.nis, 'session_expired', 'token_hilang');
+        }
+      }
+    });
+
+    flushLog(true);
+    syncRekap(true);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ============================================================
 // ENTRY POINT
 // ============================================================
 
@@ -671,6 +775,19 @@ function doPost(e) {
   } catch (err) {
     return jsonEnvelope(failure('SERVER', String(err && err.message ? err.message : err)));
   }
+}
+
+/** Jalankan dari editor Apps Script untuk mengganti password admin. */
+function gantiPasswordAdmin(username, passwordBaru) {
+  var sh = getSheet('Admin', HEADERS.Admin);
+  var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (str(rows[i][0]) === str(username)) {
+      sh.getRange(i + 1, 2).setValue(hashPassword(passwordBaru));
+      return 'Password admin ' + username + ' diperbarui.';
+    }
+  }
+  return 'Username tidak ditemukan.';
 }
 
 function initSheets() {

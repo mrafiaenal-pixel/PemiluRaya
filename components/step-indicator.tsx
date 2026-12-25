@@ -1,4 +1,4 @@
-import { Check, IdCard, Vote, BadgeCheck } from "lucide-react";
+import { BadgeCheck, Check, IdCard, Vote } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LANGKAH = [
@@ -7,7 +7,7 @@ const LANGKAH = [
   { no: 3, label: "Selesai", Icon: BadgeCheck },
 ];
 
-/** Indikator langkah sederhana, user friendly tema putih-merah */
+/** Indikator 3 langkah pemilihan: Verifikasi -> Bilik Suara -> Selesai. */
 export function StepIndicator({ aktif }: { aktif: 1 | 2 | 3 }) {
   return (
     <ol className="mx-auto flex w-full max-w-md items-start justify-between" aria-label="Progres pemilihan">
@@ -20,8 +20,8 @@ export function StepIndicator({ aktif }: { aktif: 1 | 2 | 3 }) {
               <span
                 aria-hidden
                 className={cn(
-                  "absolute left-[calc(50%+20px)] right-[calc(-50%+20px)] top-4 h-0.5",
-                  selesai ? "bg-rose-500" : "bg-slate-200",
+                  "absolute left-[calc(50%+22px)] right-[calc(-50%+22px)] top-4 h-0.5 transition-colors",
+                  selesai ? "bg-rose-600" : "bg-slate-200",
                 )}
               />
             )}
@@ -37,8 +37,8 @@ export function StepIndicator({ aktif }: { aktif: 1 | 2 | 3 }) {
             </span>
             <span
               className={cn(
-                "text-[11px] font-bold uppercase tracking-wider",
-                current ? "text-rose-600" : selesai ? "text-slate-700" : "text-slate-400",
+                "text-[10px] font-bold uppercase tracking-wider sm:text-[11px]",
+                current ? "text-rose-700" : selesai ? "text-slate-700" : "text-slate-400",
               )}
             >
               {label}

@@ -4,11 +4,12 @@ import { SwrProvider } from "@/components/swr-provider";
 
 export const metadata: Metadata = {
   title: "Pemilu Raya OSIS | SMK Bogor",
-  description: "E-Voting Pemilu Raya OSIS SMK Bogor — aman, cepat, satu NIS satu suara.",
+  description:
+    "Sistem E-Voting Resmi Pemilu Raya Ketua & Wakil Ketua OSIS SMK Bogor — aman, transparan, terhubung Google Spreadsheet.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0f19",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
